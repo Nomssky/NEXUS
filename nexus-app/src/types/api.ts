@@ -296,7 +296,7 @@ export type ExecutionTraceEntry = TraceEntry;
 
 // Agents
 export interface Agent {
-  entity_id: string;
+  id: string;
   name: string;
   business_id: string;
   capabilities: string[];
@@ -388,13 +388,14 @@ export function approvalStatusLabel(status: string): string {
 
 // Tools
 export interface Tool {
-  id: string;
-  name: string;
+  tool_id: string;
   version: string;
-  category: string;
+  name: string;
   description: string;
+  category: string;
+  supported_operations: string[];
   side_effect_class: 'read' | 'write' | 'mutation';
-  operations: string[];
+  capability_state?: 'enabled' | 'disabled' | 'deprecated';
 }
 
 // Web Search (research capability)
@@ -722,14 +723,13 @@ export interface SSEEvent {
 
 // Health / Status
 export interface HealthResponse {
-  status: 'healthy' | 'degraded' | 'unhealthy';
-  version: string;
-  uptime_seconds: number;
+  status: string;
+  started_at: string;
 }
 
 export interface StatusResponse {
   status: string;
-  components: Record<string, { status: string; details?: string }>;
+  components?: Record<string, { status: string; details?: string }>;
 }
 
 // Pagination

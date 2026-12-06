@@ -11,7 +11,7 @@ store, the agent runtime and the event stream; the React app is the operator sur
 
 ## Status
 
-**v0.1.0 — pre-production.** The foundation is complete and tested: identity,
+**v0.2.0 — pre-production.** The foundation is complete and tested: identity,
 governance, approvals/escalations, durable execution, model routing, research with
 citation audit, multi-business/division scoping, backup/restore and the control plane.
 
@@ -30,7 +30,7 @@ Treat the current release as an engineering baseline, not a production service.
 | Models | OpenAI-compatible providers and local Ollama, routed by cost/latency/privacy/health |
 | Organization | Identities, businesses, divisions, memberships, lifecycle and membership-scoped access |
 | Operations | Atomic FileStore, backup/restore/retention tools, metrics, traces, SSE events |
-| UI | Sign-in, command center, research, development, media, meeting, settings |
+| UI | Operator console: workspace modes, approvals inbox, runtime settings |
 
 ## Quick start
 
