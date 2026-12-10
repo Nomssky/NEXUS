@@ -53,7 +53,7 @@ authentication groups cover all of them:
 * **Identity-scoped** — `/api/v1/requests…`, `/events`, `/api/v1/approvals…`,
   `/api/v1/escalations…`, `/api/v1/identities…`, `/api/v1/businesses…`,
   `/api/v1/divisions…`, `/api/v1/agents…`, `/api/v1/executions…`,
-  `/api/v1/intelligence…`. Authenticated with `X-Actor-ID` + `X-Actor-Credential`
+  `/api/v1/intelligence…`, `/api/v1/company…`. Authenticated with `X-Actor-ID` + `X-Actor-Credential`
   (or `Authorization: Basic …`) and, where a `business_id` is involved,
   membership-checked. `401 UNAUTHORIZED` without credentials, `403
   AUTHORIZATION` outside the scope. An `X-API-Key` does not authenticate these
@@ -347,6 +347,23 @@ memory are the durable parts.
 | `404` | `VALIDATION` | unknown or out-of-scope execution id |
 | `409` | `CONFLICT` | business/division not `active` (G2) |
 | `503` | `DEPENDENCY_FAILURE` | intelligence runtime not configured |
+
+### Autonomous company — `/api/v1/company`
+
+Read-only owner surface over the autonomous company loop
+(`internal/company`). The loop itself is launcher-owned and dispatches goals
+through the canonical request pipeline; these routes cannot submit or cancel
+work.
+
+| Method | Path | Returns |
+|---|---|---|
+| `GET` | `/api/v1/company/office?business_id=` | `200` — rooms (division, goal, employees, current task, today's stats, latest report), active run count, reports today, autonomy state |
+| `GET` | `/api/v1/company/reports?business_id=&limit=` | `200 {"reports":[…]}` — newest first, capped at 200 |
+
+Both require a business-wide membership and answer `503 DEPENDENCY_FAILURE`
+when the process was embedded without the company service. With
+`NEXUS_AUTONOMY=off` the read surface still returns the stored office and
+reports, with `autonomy.enabled=false`.
 
 ### Agent definitions — `/api/v1/agents`
 
