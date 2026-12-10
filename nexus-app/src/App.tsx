@@ -38,7 +38,6 @@ const Console: React.FC = () => {
       {section === 'workspace' && (
         <Workspace
           businessId={businessId}
-          actorId={actorId}
           onOpenInbox={() => setSection('inbox')}
         />
       )}

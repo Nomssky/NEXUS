@@ -22,32 +22,33 @@ export const SignIn: React.FC = () => {
           </div>
           <div className="brand-text">
             <strong>NEXUS</strong>
-            <small>Operator console</small>
+            <small>Autonomous company</small>
           </div>
         </div>
 
         <h1>
-          Run the business,
+          Your company works.
           <br />
-          not the <em>tooling.</em>
+          You <em>observe.</em>
         </h1>
         <p className="auth-lede">
-          One objective in. NEXUS plans the work, uses governed tools, and stops
-          for your decision when authority runs out.
+          Divisions set their own goals, employees execute through governed
+          tools, and every cycle lands as a report. You step in only where
+          authority ends.
         </p>
 
         <ul className="auth-points">
           <li>
+            <Icon name="cpu" size={16} />
+            Every room works its goal on a cadence, without a prompt.
+          </li>
+          <li>
+            <Icon name="inbox" size={16} />
+            Outcomes arrive as reports: what changed and what it cost.
+          </li>
+          <li>
             <Icon name="shield" size={16} />
-            Default deny. Every action stays inside delegated authority.
-          </li>
-          <li>
-            <Icon name="clock" size={16} />
-            Long-running by design. Come back to results, not a lost session.
-          </li>
-          <li>
-            <Icon name="search" size={16} />
-            Evidence, citations and a why for every completed run.
+            Default deny. Anything outside delegated authority waits for you.
           </li>
         </ul>
       </section>
@@ -55,7 +56,7 @@ export const SignIn: React.FC = () => {
       <section className="auth-panel">
         <div className="auth-card">
           <p className="eyebrow">Sign in</p>
-          <h2>Operator access</h2>
+          <h2>Owner access</h2>
           <p>
             Credentials are checked against the backend. They stay in this tab
             and are never written to disk.

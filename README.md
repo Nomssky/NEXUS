@@ -2,12 +2,13 @@
 
 [![CI](https://github.com/Nomssky/NEXUS/actions/workflows/ci.yml/badge.svg)](https://github.com/Nomssky/NEXUS/actions/workflows/ci.yml)
 
-NEXUS is a local-first runtime for an AI organization: agents that take objectives,
-call governed tools, research, remember, ask for approval when a policy requires it,
-and keep working across restarts.
+NEXUS is a local-first runtime for an autonomous AI company: divisions run their
+own goals, employees execute through governed tools, and the owner observes the
+office and reads their reports. Anything outside delegated authority still stops
+for approval, and work keeps running across restarts.
 
 It is a framework, not a hosted product. One Go binary serves the API, the durable
-store, the agent runtime and the event stream; the React app is the operator surface.
+store, the agent runtime and the event stream; the React app is the owner surface.
 
 ## Status
 
@@ -30,7 +31,7 @@ Treat the current release as an engineering baseline, not a production service.
 | Models | OpenAI-compatible providers and local Ollama, routed by cost/latency/privacy/health |
 | Organization | Identities, businesses, divisions, memberships, lifecycle and membership-scoped access |
 | Operations | Atomic FileStore, backup/restore/retention tools, metrics, traces, SSE events |
-| UI | Operator console: workspace modes, approvals inbox, runtime settings |
+| UI | Autonomous office: rooms, employees, goals and reports, approvals inbox, runtime settings |
 
 ## Quick start
 
@@ -50,6 +51,9 @@ export NEXUS_CAPABILITY_WEB=scripted
 
 # Optional: set a durable data directory (empty = in-memory store).
 export NEXUS_DATA_DIR="$PWD/.nexus-data"
+
+# Optional: autonomy is on by default; NEXUS_AUTONOMY=off disables the loop.
+export NEXUS_AUTONOMY=on
 
 make run
 ```

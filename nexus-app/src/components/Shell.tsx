@@ -54,7 +54,7 @@ export const Shell: React.FC<ShellProps> = ({
           </div>
           <div className="brand-text">
             <strong>NEXUS</strong>
-            <small>Operator console</small>
+            <small>Autonomous company</small>
           </div>
         </div>
 

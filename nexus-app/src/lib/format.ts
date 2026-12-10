@@ -84,3 +84,14 @@ export function errorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
   return 'Something went wrong.';
 }
+
+// The runtime's outcome summary is operator telemetry:
+// "state=... | objective=... | ... | result=<agent answer>". Owners want the
+// answer, so the UI drops the telemetry prefix when the runtime names one.
+export function reportText(summary?: string): string {
+  if (!summary) return '';
+  const marker = ' | result=';
+  const at = summary.lastIndexOf(marker);
+  const text = at >= 0 ? summary.slice(at + marker.length) : summary;
+  return text.trim();
+}

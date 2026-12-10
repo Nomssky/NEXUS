@@ -133,6 +133,10 @@ func isScopedAPIPath(path string) bool {
 	if path == "/api/v1/recovery" || strings.HasPrefix(path, "/api/v1/recovery/") {
 		return true
 	}
+	// Autonomous company office and owner reports are business-scoped.
+	if path == "/api/v1/company" || strings.HasPrefix(path, "/api/v1/company/") {
+		return true
+	}
 	return false
 }
 
