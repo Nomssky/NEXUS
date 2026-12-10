@@ -32,6 +32,8 @@ import type {
   ResearchComparison,
   ResearchSynthesis,
   ResearchEvaluation,
+  CompanyOffice,
+  CompanyReport,
 } from '../types/api';
 import type {
   ConfigurationSnapshot,
@@ -372,6 +374,18 @@ class NexusAPIClient {
 
   async denyApproval(id: string, businessId: string, request: ApproveRequest): Promise<{ approval_id: string; status: string }> {
     return this.request('POST', `/approvals/${encodeURIComponent(id)}/deny?business_id=${businessId}`, request);
+  }
+
+  // Autonomous company — read-only office and employee reports.
+  async getCompanyOffice(businessId: string): Promise<CompanyOffice> {
+    return this.request('GET', `/company/office?business_id=${encodeURIComponent(businessId)}`);
+  }
+
+  async getCompanyReports(businessId: string, limit = 50): Promise<{ reports: CompanyReport[] }> {
+    return this.request(
+      'GET',
+      `/company/reports?business_id=${encodeURIComponent(businessId)}&limit=${limit}`
+    );
   }
 
   // Agents

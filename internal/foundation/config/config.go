@@ -578,6 +578,10 @@ const (
 	// EnvBootstrapBusiness selects the business the bootstrap identity
 	// belongs to (created if missing). Empty defaults to "default".
 	EnvBootstrapBusiness = "NEXUS_BOOTSTRAP_BUSINESS"
+	// EnvAutonomy toggles the autonomous company loop. Default on for a
+	// normal install; "off" disables it (used by the black-box harness so
+	// legacy suites see an undisturbed business).
+	EnvAutonomy = "NEXUS_AUTONOMY"
 )
 
 func applyEnv(cfg *Config, environ []string) error {

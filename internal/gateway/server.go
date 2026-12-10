@@ -38,6 +38,7 @@ import (
 	"github.com/Nomssky/NEXUS/internal/agentexec"
 	"github.com/Nomssky/NEXUS/internal/agentintel"
 	"github.com/Nomssky/NEXUS/internal/capability"
+	"github.com/Nomssky/NEXUS/internal/company"
 	"github.com/Nomssky/NEXUS/internal/core"
 	"github.com/Nomssky/NEXUS/internal/executor"
 	"github.com/Nomssky/NEXUS/internal/foundation/event"
@@ -108,6 +109,9 @@ type Server struct {
 	// intel is the agent intelligence control loop (v1). Nil makes the
 	// objective endpoints fail closed (503).
 	intel *agentintel.Runtime
+	// company is the autonomous company read model. Nil fails its endpoints
+	// closed; autonomy itself is owned by the launcher.
+	company *company.Service
 	// localRuntime is the read-only local model/runtime diagnostics producer
 	// (nil reports a not-configured state; never fabricated data).
 	localRuntime func(ctx context.Context) LocalRuntimeInfo
@@ -340,6 +344,10 @@ func NewServer(engine *core.Engine, addr string, opts ...ServerOption) *Server {
 	s.mux.HandleFunc("GET /api/v1/intelligence/{id}", s.handleGetIntelligence)
 	s.mux.HandleFunc("GET /api/v1/intelligence/{id}/trace", s.handleGetIntelligenceTrace)
 	s.mux.HandleFunc("POST /api/v1/intelligence/{id}/cancel", s.handleCancelIntelligence)
+
+	// Autonomous company read model: office rooms and employee reports.
+	s.mux.HandleFunc("GET /api/v1/company/office", s.handleCompanyOffice)
+	s.mux.HandleFunc("GET /api/v1/company/reports", s.handleCompanyReports)
 
 	// Durable execution read API (v11): read-only inspection of recovered
 	// lifecycle evidence. A separate route so the process-local result

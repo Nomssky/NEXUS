@@ -19,6 +19,7 @@ import (
 
 	"github.com/Nomssky/NEXUS/internal/agentexec"
 	"github.com/Nomssky/NEXUS/internal/agentintel"
+	"github.com/Nomssky/NEXUS/internal/company"
 	"github.com/Nomssky/NEXUS/internal/core"
 	"github.com/Nomssky/NEXUS/internal/execjournal"
 	"github.com/Nomssky/NEXUS/internal/foundation/config"
@@ -52,6 +53,8 @@ type Launcher struct {
 	// shared by the engine, the capability platform and the agent runtime, and
 	// it records the startup recovery outcome the launcher performs itself.
 	metrics *metrics.Metrics
+	// company is the autonomous company loop (nil when autonomy is off).
+	company *company.Service
 	// startupTimeout bounds the startup barrier only (L-002). It must never
 	// be inherited by components as a lifetime context — see Run.
 	startupTimeout time.Duration
@@ -127,6 +130,15 @@ type Options struct {
 	// the agent definitions in-memory (Level 0 durability) and the agent
 	// surface cap its guarantees on that — matching registry's Posture).
 	Store store.Store
+
+	// Autonomy runs the autonomous company loop for CompanyBusinessID:
+	// seeded divisions, employees and recurring goals dispatched through the
+	// canonical request pipeline, with durable reports. A disabled loop still
+	// exposes the read model (existing rooms and reports). Disabled by default
+	// for embedders; cmd/nexus enables it.
+	Autonomy bool
+	// CompanyBusinessID is the business the company loop runs for.
+	CompanyBusinessID string
 
 	// Capability configures the shipped capability catalogue (optional; the
 	// zero value registers only the deterministic self-contained tools).
@@ -529,6 +541,25 @@ func New(opts Options) *Launcher {
 		intelRt.Catalog = capabilityCatalog{platform: platform}
 	}
 	gwOpts = append(gwOpts, gateway.WithIntelligence(intelRt))
+
+	// Autonomous company loop: goals are dispatched through the same
+	// admitted request pipeline as every other surface, so governance,
+	// approval and cancellation are inherited unchanged.
+	var companySvc *company.Service
+	if opts.CompanyBusinessID != "" {
+		companySvc = company.New(company.Options{
+			BusinessID: opts.CompanyBusinessID,
+			Enabled:    opts.Autonomy,
+			Tick:       10 * time.Second,
+			Work:       &company.EngineWork{Engine: engine, Intel: intelRt},
+			Orgs:       opts.Registry,
+			Agents:     agentReg,
+			Store:      opts.Store,
+			Logger:     opts.Logger,
+			Now:        opts.Now,
+		})
+	}
+	gwOpts = append(gwOpts, gateway.WithCompany(companySvc))
 	// Local runtime diagnostics for the Settings experience: real Ollama
 	// discovery + metadata, a bounded hardware snapshot, the configured global
 	// preference, and the last routing decision. Read-only; no mutation.
@@ -602,6 +633,7 @@ func New(opts Options) *Launcher {
 		gateway:  gw,
 		life:     opts.Lifecycle,
 		metrics:  m,
+		company:  companySvc,
 		addr:     opts.Addr,
 		// C-1: default 30s, bounds the startup barrier only.
 		startupTimeout: 30 * time.Second,
@@ -637,6 +669,11 @@ func (l *Launcher) Start(ctx context.Context) error {
 		return fmt.Errorf("core engine start: %w", err)
 	}
 	l.log.Info("core engine started", logging.Fields{})
+
+	// Autonomy starts after the engine so its first dispatch is admitted.
+	if l.company != nil {
+		l.company.Start(ctx)
+	}
 
 	// Start the HTTP gateway — capture error for propagation. The goroutine
 	// outlives this function so post-startup runtime errors are still logged.
@@ -731,6 +768,11 @@ func (l *Launcher) Stop(ctx context.Context) error {
 	// Flip readiness first so load balancers stop routing before drain.
 	if l.health != nil {
 		l.health.MarkNotReady()
+	}
+
+	// Stop the company loop before the engine it dispatches into.
+	if l.company != nil {
+		l.company.Stop()
 	}
 
 	// Stop gateway first (stop accepting new requests). Nil-safe: initErr

@@ -28,6 +28,8 @@ import type {
   DurableExecutionList,
   ResearchCitationAudit,
   ResearchComparison,
+  CompanyOffice,
+  CompanyReport,
 } from '../types/api';
 import type {
   ConfigurationSnapshot,
@@ -46,6 +48,8 @@ export const queryKeys = {
   intelligenceTrace: (id: string, businessId: string, params?: PaginationParams) =>
     ['intelligenceTrace', id, businessId, params] as const,
   approvals: (businessId: string) => ['approvals', businessId] as const,
+  companyOffice: (businessId: string) => ['companyOffice', businessId] as const,
+  companyReports: (businessId: string) => ['companyReports', businessId] as const,
   agents: (businessId: string) => ['agents', businessId] as const,
   agent: (id: string, businessId: string) => ['agent', id, businessId] as const,
   tools: (businessId: string) => ['tools', businessId] as const,
@@ -147,6 +151,28 @@ export function useApprovals(businessId: string, options?: QueryOptions<{ approv
     queryFn: () => apiClient.listApprovals(businessId),
     enabled: !!businessId,
     refetchInterval: 5000,
+    ...options,
+  });
+}
+
+// Autonomous company — the office is the first screen; it polls because the
+// company works on its own schedule rather than on a user action.
+export function useCompanyOffice(businessId: string, options?: QueryOptions<CompanyOffice>) {
+  return useQuery({
+    queryKey: queryKeys.companyOffice(businessId),
+    queryFn: () => apiClient.getCompanyOffice(businessId),
+    enabled: !!businessId,
+    refetchInterval: 5000,
+    ...options,
+  });
+}
+
+export function useCompanyReports(businessId: string, options?: QueryOptions<{ reports: CompanyReport[] }>) {
+  return useQuery({
+    queryKey: queryKeys.companyReports(businessId),
+    queryFn: () => apiClient.getCompanyReports(businessId),
+    enabled: !!businessId,
+    refetchInterval: 10000,
     ...options,
   });
 }

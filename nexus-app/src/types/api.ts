@@ -296,7 +296,7 @@ export type ExecutionTraceEntry = TraceEntry;
 
 // Agents
 export interface Agent {
-  entity_id: string;
+  id: string;
   name: string;
   business_id: string;
   capabilities: string[];
@@ -388,13 +388,14 @@ export function approvalStatusLabel(status: string): string {
 
 // Tools
 export interface Tool {
-  id: string;
-  name: string;
+  tool_id: string;
   version: string;
-  category: string;
+  name: string;
   description: string;
+  category: string;
+  supported_operations: string[];
   side_effect_class: 'read' | 'write' | 'mutation';
-  operations: string[];
+  capability_state?: 'enabled' | 'disabled' | 'deprecated';
 }
 
 // Web Search (research capability)
@@ -722,14 +723,13 @@ export interface SSEEvent {
 
 // Health / Status
 export interface HealthResponse {
-  status: 'healthy' | 'degraded' | 'unhealthy';
-  version: string;
-  uptime_seconds: number;
+  status: string;
+  started_at: string;
 }
 
 export interface StatusResponse {
   status: string;
-  components: Record<string, { status: string; details?: string }>;
+  components?: Record<string, { status: string; details?: string }>;
 }
 
 // Pagination
@@ -1155,4 +1155,80 @@ export interface ResearchCitationAudit {
 export interface APIError extends Error {
   status: number;
   envelope?: Envelope;
+}
+// Autonomous company read model.
+export interface CompanyAutonomy {
+  enabled: boolean;
+  tick_seconds: number;
+}
+
+export interface CompanyGoal {
+  id: string;
+  title: string;
+  instruction: string;
+  cadence_seconds: number;
+  last_run_at?: string;
+  next_run_at: string;
+}
+
+export interface CompanyCurrentTask {
+  execution_id: string;
+  objective: string;
+  started_at: string;
+}
+
+export interface CompanyEmployee {
+  id: string;
+  name: string;
+  role?: string;
+  status: string;
+  capabilities?: string[];
+  current_task?: CompanyCurrentTask;
+  last_report_at?: string;
+}
+
+export interface CompanyRoomStats {
+  completed_today: number;
+  failed_today: number;
+  last_report_at?: string;
+}
+
+export interface CompanyReport {
+  schema_version: string;
+  id: string;
+  business_id: string;
+  division_id: string;
+  division_name: string;
+  agent_id: string;
+  agent_name: string;
+  agent_role?: string;
+  goal_id: string;
+  goal_title: string;
+  execution_id: string;
+  objective: string;
+  status: string;
+  summary?: string;
+  error?: string;
+  started_at: string;
+  completed_at: string;
+  duration_ms: number;
+}
+
+export interface CompanyRoom {
+  division_id: string;
+  name: string;
+  status: string;
+  goal: CompanyGoal;
+  employees: CompanyEmployee[];
+  stats: CompanyRoomStats;
+  last_report?: CompanyReport;
+}
+
+export interface CompanyOffice {
+  business_id: string;
+  autonomy: CompanyAutonomy;
+  generated_at: string;
+  rooms: CompanyRoom[];
+  active_runs: number;
+  reports_today: number;
 }

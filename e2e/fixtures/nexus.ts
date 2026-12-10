@@ -180,6 +180,9 @@ export async function startNexus(opts: StartOptions = {}): Promise<NexusHandle> 
     NEXUS_HEALTH_PORT: String(ports.healthPort),
     NEXUS_BOOTSTRAP_CREDENTIAL: credential,
     NEXUS_BOOTSTRAP_BUSINESS: DEFAULT_BUSINESS,
+    // Legacy suites exercise the request/agent surfaces in isolation.
+    // The autonomous company is opt-in per process and off by default here.
+    NEXUS_AUTONOMY: 'off',
     NEXUS_CONTROL_API_KEY: controlKey,
     NEXUS_LOG_FORMAT: 'json',
     NEXUS_LOG_LEVEL: 'info',

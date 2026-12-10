@@ -34,6 +34,10 @@ const (
 	RecordTypeConfig    RecordType = "config"
 	RecordTypeIdentity  RecordType = "identity"
 	RecordTypeArtifact  RecordType = "artifact"
+	// Autonomous company records: division goals and the reports an employee
+	// produces after a goal cycle.
+	RecordTypeGoal   RecordType = "goal"
+	RecordTypeReport RecordType = "report"
 	// Organization records (SCHEMA_IDENTITIES_ORG §3/§4).
 	RecordTypeBusiness RecordType = "business"
 	RecordTypeDivision RecordType = "division"

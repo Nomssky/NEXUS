@@ -97,6 +97,18 @@ func run() int {
 		return int(lifecycle.ExitFailure)
 	}
 
+	// The autonomous company runs for the bootstrap business. Without a
+	// provisioned business there is nobody to work for yet, so it stays off
+	// until the next boot rather than logging a failed seed every tick.
+	companyBusinessID := os.Getenv(config.EnvBootstrapBusiness)
+	if companyBusinessID == "" {
+		companyBusinessID = bootstrapDefaultBiz
+	}
+	autonomy := os.Getenv(config.EnvAutonomy) != "off"
+	if _, ok := a.Registry().GetBusiness(companyBusinessID); !ok {
+		autonomy = false
+	}
+
 	launch := launcher.New(launcher.Options{
 		Config:        cfg,
 		Snapshot:      a.ConfigSnapshot(),
@@ -112,6 +124,8 @@ func run() int {
 		Store:                 a.Store(),
 		RequireAuthentication: cfg.Security.RequireAuthentication,
 		EnforceBusinessScope:  cfg.Security.EnforceBusinessScope,
+		Autonomy:              autonomy,
+		CompanyBusinessID:     companyBusinessID,
 	})
 
 	return int(launch.Run(context.Background()))

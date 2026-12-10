@@ -640,6 +640,7 @@ func startNexusProcessWith(t *testing.T, binPath, configPath, dataDir string, he
 		"NEXUS_HEALTH_PORT="+strconv.Itoa(healthPort),
 		"NEXUS_BOOTSTRAP_CREDENTIAL=boot-secret",
 		"NEXUS_BOOTSTRAP_BUSINESS=default",
+		"NEXUS_AUTONOMY=off",
 		"NEXUS_LOG_LEVEL=warn",
 	)
 	// Later entries win in Go's env slice for the child, so app extras override.
